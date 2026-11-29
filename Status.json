@@ -1,5 +1,5 @@
 {
-  "default_active": true,
+  "default_active": false,
   "message": "አካውንትዎ በባለቤቱ በርቀት ታግዷል።",
   "accounts": {
     "hunie": false,
