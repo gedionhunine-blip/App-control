@@ -923,7 +923,8 @@
       }
     } catch (_) {}
 
-    const INITIAL_BOOTSTRAP_ADMIN_EMAIL = "buruk@gmail.com";
+    // ገዥው በመጀመሪያ የሚገባበት የአድሚን ኢሜል (ከርክክብ በፊት በገዥው ትክክለኛ ኢሜል ቀይረው)
+    const INITIAL_BOOTSTRAP_ADMIN_EMAIL = "BUYER_ADMIN_EMAIL_HERE";
     const DEFAULT_CONFIG_SYNC_URL = "";
 
     const memoryStorageFallback = {};
@@ -971,7 +972,7 @@
       if (customSecretEmail) {
         return customSecretEmail;
       }
-      return INITIAL_BOOTSTRAP_ADMIN_EMAIL.toLowerCase();
+      return INITIAL_BOOTSTRAP_ADMIN_EMAIL.trim().toLowerCase();
     }
 
     async function syncAdminEmailFromCloud() {
