@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>BURUK DIGITAL LIBRARY</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #17377a;
+      --primary-light: #eef4ff;
+      --purple: #6d28d9;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --dark-card: #12161f;
+      --dark-card-2: #1a202c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans Ethiopic', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    #privacyShield {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      color: #ffffff;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 5000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      padding: 28px 22px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(23, 55, 122, 0.12);
+      border: 1px solid var(--border);
+    }
+
+    .logo-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #2563eb);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0 auto 14px;
+      border: 2px solid var(--gold);
+    }
+
+    .top-header {
+      background: var(--card);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      gap: 8px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    .tma-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      white-space: nowrap;
+    }
+
+    .tab-section {
+      display: none;
+      padding: 16px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0 12px;
+      gap: 8px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .view-all {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary-light);
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .showcase-card {
+      position: relative;
+      background: linear-gradient(145deg, var(--dark-card), var(--dark-card-2));
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+      transition: transform 0.15s ease;
+    }
+
+    .showcase-card:active {
+      transform: scale(0.98);
+    }
+
+    .showcase-card::before {
+      content: "";
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      width: 68px;
+      height: 68px;
+      background: linear-gradient(135deg, #f5d061, #b8860b);
+      transform: rotate(45deg);
+      opacity: 0.9;
+    }
+
+    .showcase-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: #f7dc79;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      width: fit-content;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .showcase-title {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #ffffff;
+      position: relative;
+      z-index: 1;
+      word-break: break-word;
+    }
+
+    .showcase-sub {
+      margin: 0 0 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      position: relative;
+      z-index: 1;
+      line-height: 1.35;
+    }
+
+    .showcase-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 8px;
+    }
+
+    .showcase-open-btn {
+      background: linear-gradient(90deg, #2563eb, var(--primary));
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+
+    .showcase-del-btn {
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tag-red {
+      background: #dc2626;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .tag-blue {
+      background: var(--primary);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .action-banner {
+      background: linear-gradient(90deg, #eff6ff, #ffffff);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .action-banner strong {
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-info h4 {
+      margin: 4px 0;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+
+    .item-info p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-open {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-delete {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .form-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .source-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .src-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .src-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .file-drop-box {
+      border: 2px dashed #93c5fd;
+      background: #f8fbff;
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .file-drop-box p {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .selected-file-badge {
+      background: #dcfce7;
+      color: #166534;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+      word-break: break-all;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #f8fafc;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .btn-main {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    #contentModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 4000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-body {
+      background: #ffffff;
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .zoom-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 15px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .zoom-level-label {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 46px;
+      text-align: center;
+    }
+
+    .reader-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .clean-text-reader {
+      white-space: pre-wrap;
+      font-size: 16px;
+      line-height: 1.85;
+      color: #0f172a;
+      font-weight: 400;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .pdf-canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .pdf-canvas-wrap canvas {
+      display: block;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .video-stage {
+      width: 100%;
+      background: #000000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .video-stage video {
+      display: block;
+      width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+      background: #000000;
+    }
+
+    .video-meta-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #334155;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      line-height: 1.5;
+    }
+
+    .video-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-fs {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 200;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <div id="privacyShield">
+    <h2>ስክሪን ሹት ማድረግ አይቻልም!</h2>
+    <p>BURUK DIGITAL LIBRARY</p>
+  </div>
+
+  <div id="loginScreen">
+    <div class="login-box">
+      <div class="logo-badge">BDL</div>
+      <h2 style="margin:0 0 6px; color:var(--primary); font-size:20px;">BURUK DIGITAL LIBRARY</h2>
+      <p style="margin:0 0 18px; font-size:13px; color:var(--muted);">
+        ለመግባት ትክክለኛ የስልክዎን ኢሜል (Gmail) ያስገቡ።
+      </p>
+      <input type="email" id="emailInput" placeholder="ትክክለኛ ኢሜልዎን ያስገቡ (example@gmail.com)" required>
+      <button type="button" class="btn-main" onclick="handleLogin()">በኢሜል ይግቡ (Continue)</button>
+      <button type="button" class="btn-secondary" style="margin-top:4px;" onclick="quickGuestEnter()">እንደ እንግዳ / ተማሪ በቀጥታ ግባ</button>
+    </div>
+  </div>
+
+  <header class="top-header">
+    <div class="brand-wrap">
+      <div class="brand-icon">BDL</div>
+      <div class="brand-text">
+        <h1>BURUK DIGITAL LIBRARY</h1>
+        <p>For Students • Digital Hub</p>
+      </div>
+    </div>
+    <span class="tma-pill" id="envBadge">WEB APP</span>
+  </header>
+
+  <main id="tab-home" class="tab-section active">
+    <div class="section-header">
+      <h2>የትምህርት ዘርፎች (Categories)</h2>
+      <span class="view-all" onclick="filterContent('ALL')">ሁሉንም እይ</span>
+    </div>
+
+    <div class="showcase-grid">
+      <div class="showcase-card" onclick="filterContent('መጽሐፍ')">
+        <div>
+          <span class="showcase-badge">READABLE</span>
+          <h3 class="showcase-title">📚 መጻሕፍት</h3>
+          <p class="showcase-sub">PDF መጻሕፍት እና ማስታወሻ</p>
+        </div>
+        <div class="showcase-footer">
+          <span style="font-size:11px; color:#f7dc79; font-weight:700;">Open Books →</span>
+        </div>
+      </div>
+
+      <div class="showcase-card" onclick="filterContent('ቪዲዮ')">
+        <div>
+          <span class="showcase-badge">VIDEO STREAM</span>
+          <h3 class="showcase-title">🎥 ቪዲዮ ትምህርት</h3>
+          <p class="showcase-sub">ረዣዥም ቪዲዮዎች በቀጥታ</p>
+        </div>
+        <div class="showcase-footer">
+          <span style="font-size:11px; color:#f7dc79; font-weight:700;">Watch Videos →</span>
+        </div>
+      </div>
+
+      <div class="showcase-card" onclick="switchTab('tab-tests', document.getElementById('navTests'))">
+        <div>
+          <span class="showcase-badge">MOCK TESTS</span>
+          <h3 class="showcase-title">📝 ፈተናዎች</h3>
+          <p class="showcase-sub">ሞዴል እና ያለፉ ፈተናዎች</p>
+        </div>
+        <div class="showcase-footer">
+          <span style="font-size:11px; color:#f7dc79; font-weight:700;">Start Tests →</span>
+        </div>
+      </div>
+
+      <div class="showcase-card" onclick="switchTab('tab-students', document.getElementById('navStudents'))">
+        <div>
+          <span class="showcase-badge">VERIFIED</span>
+          <h3 class="showcase-title">🎓 የተማሪ መረጃ</h3>
+          <p class="showcase-sub">ውጤት እና የምዝገባ መረጃ</p>
+        </div>
+        <div class="showcase-footer">
+          <span style="font-size:11px; color:#f7dc79; font-weight:700;">View Records →</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-banner" onclick="switchTab('tab-tests', document.getElementById('navTests'))">
+      <div>
+        <strong>📝 የመለማመጃ ፈተናዎች (Mock Tests)</strong>
+        <div style="font-size:11px; color:var(--muted);">በአፑ ውስጥ ብቻ የሚሰሩ ፈተናዎች</div>
+      </div>
+      <span>➔</span>
+    </div>
+
+    <div class="action-banner" onclick="switchTab('tab-students', document.getElementById('navStudents'))">
+      <div>
+        <strong>🎓 የተማሪዎች መረጃ ቋት (Student Records)</strong>
+        <div style="font-size:11px; color:var(--muted);">የተማሪዎች ዝርዝር እና ውጤት</div>
+      </div>
+      <span>➔</span>
+    </div>
+
+    <div class="section-header" style="margin-top:18px;">
+      <h2 id="listHeading">ሁሉም የተጫኑ ትምህርቶች</h2>
+      <span id="itemCountBadge" style="font-size:12px; font-weight:700; color:var(--muted);">0 ፋይሎች</span>
+    </div>
+
+    <div id="homeContentGrid" class="showcase-grid"></div>
+    <div id="homeContentList"></div>
+  </main>
+
+  <section id="tab-tests" class="tab-section">
+    <div class="section-header"><h2>ፈተናዎች እና ጥያቄዎች (Exams)</h2></div>
+    <div id="examsOnlyList"></div>
+  </section>
+
+  <section id="tab-students" class="tab-section">
+    <div class="section-header"><h2>የተማሪዎች መረጃ ማዕከል (Student Info)</h2></div>
+    <div id="studentsOnlyList"></div>
+  </section>
+
+  <section id="tab-profile" class="tab-section">
+    <div class="section-header"><h2>የተጠቃሚ መረጃ (Profile)</h2></div>
+    <div class="form-box">
+      <p style="margin:0 0 6px; font-size:13px;"><strong>የገቡበት ኢሜል፡</strong> <span id="displayEmail" style="color:var(--primary);"></span></p>
+      <p style="margin:0 0 6px; font-size:13px;"><strong>የተጠቃሚ ደረጃ፡</strong> <span id="displayRole"></span></p>
+      <p style="margin:0 0 12px; font-size:12px; color:var(--muted);" id="tgUserInfo"></p>
+      <button class="btn-open" style="background:#fee2e2; color:#dc2626;" onclick="logoutUser()">ውጣ (Logout)</button>
+    </div>
+
+    <div id="adminEmailChangeBox" class="form-box" style="display:none;">
+      <h3 style="margin:0 0 6px; font-size:14px; color:var(--primary);">🔐 የራስዎን ሚስጥራዊ የአድሚን ኢሜል ያዘጋጁ / ይቀይሩ</h3>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">
+        የተሰጠዎትን መነሻ ኢሜል ተጠቅመው ገብተዋል። እዚህ የራስዎን ሚስጥራዊ ኢሜል ካስቀመጡ በኋላ፣ <b>የድሮው ኢሜል ከአድሚንነት ይወጣል</b>፤ እርስዎ በአዲሱ ሚስጥራዊ ኢሜል ብቻ ይቆጣጠራሉ።
+      </p>
+      <label>የጋራ Config URL (ለምሳሌ፡ JSONBin / API URL — አማራጭ)</label>
+      <input type="url" id="configSyncUrlInput" placeholder="https://api.jsonbin.io/v3/b/YOUR_BIN_ID">
+
+      <label>የራስዎን ሚስጥራዊ የአድሚን ኢሜል ያስገቡ</label>
+      <input type="email" id="newAdminEmailInput" placeholder="your-secret-admin@gmail.com">
+      <button type="button" class="btn-main" onclick="changeAdminEmail()">ሚስጥራዊ አድሚን ኢሜል አስቀምጥና ቆልፍ</button>
+    </div>
+
+    <div class="form-box">
+      <h3 style="margin:0 0 6px; font-size:14px; color:var(--primary);">📤 ለሌሎች ተማሪዎች ዝርዝር ማጋሪያ (Catalog Sync)</h3>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">
+        የተጫኑ ሊንኮች/ጽሑፎች ዝርዝር ፋይል (JSON) አውጥተው ለተማሪዎች ማጋራት ወይም ከፋይል ማስገባት ይችላሉ።
+      </p>
+      <button type="button" class="btn-secondary" onclick="exportCatalogJSON()">⬇ የሊንክ እና ጽሑፍ ዝርዝር አውርድ (Export JSON)</button>
+      <button type="button" class="btn-secondary" onclick="document.getElementById('importJsonInput').click()">⬆ የተጋራ ዝርዝር አስገባ (Import JSON)</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importCatalogJSON(this)">
+
+      <label style="margin-top:8px;">የጋራ የካታሎግ ሊንክ (Catalog JSON URL)</label>
+      <input type="url" id="catalogCloudUrlInput" placeholder="https://api.jsonbin.io/v3/b/YOUR_BIN_ID">
+      <button type="button" class="btn-main" onclick="saveAndSyncCatalogUrl()">🔄 የጋራ ሊንክ አስቀምጥና አሁኑኑ አመሳስል</button>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+      <div class="section-header"><h2>⚙️ Admin — ፋይል ወይም መረጃ ስቶር ማድረጊያ</h2></div>
+      <div class="form-box">
+        <label>የመረጃው ዓይነት ይምረጡ</label>
+        <select id="contentType">
+          <option value="መጽሐፍ">📚 መጽሐፍ (PDF / Book / Note)</option>
+          <option value="ቪዲዮ">🎥 ቪዲዮ ትምህርት (Video File / Link)</option>
+          <option value="ፈተና">📝 ፈተና (Exam / Test)</option>
+          <option value="የተማሪ መረጃ">🎓 የተማሪ መረጃ (Student Record)</option>
+        </select>
+
+        <label>ምንጭ ይምረጡ (Choose Source)</label>
+        <div class="source-tabs">
+          <button type="button" class="src-btn active" id="srcPhoneBtn" onclick="selectSource('phone')">📱 ከስልክ ፋይል</button>
+          <button type="button" class="src-btn" id="srcLinkBtn" onclick="selectSource('link')">🔗 ቪዲዮ/ፋይል ሊንክ</button>
+          <button type="button" class="src-btn" id="srcTextBtn" onclick="selectSource('text')">✍️ በጽሑፍ</button>
+        </div>
+
+        <div id="sourcePhoneBox">
+          <div class="file-drop-box" onclick="document.getElementById('phoneFileInput').click()">
+            <div style="font-size:28px;">📂</div>
+            <strong style="color:var(--primary); font-size:13px;">ከስልክዎ ቪዲዮ (MP4) ወይም ፋይል ይምረጡ</strong>
+            <p>ለረዣዥም ቪዲዮዎች MP4 ወይም 🔗 ሊንክ መጠቀም በጣም ይመረጣል</p>
+          </div>
+          <input type="file" id="phoneFileInput" accept="video/*,.pdf,image/*,.txt,.csv,*" style="display:none;" onchange="handleFilePicked(this)">
+          <div class="selected-file-badge" id="pickedFileInfo"></div>
+        </div>
+
+        <div id="sourceLinkBox" style="display:none;">
+          <label>የቪዲዮ ወይም የፋይል ቀጥታ ሊንክ (MP4 URL, YouTube, Drive)</label>
+          <input type="url" id="sourceUrlInput" placeholder="https://example.com/long-lecture.mp4">
+        </div>
+
+        <div id="sourceTextBox" style="display:none;">
+          <label>የመጽሐፉ ወይም የመረጃው ጽሑፍ</label>
+          <textarea id="contentBody" rows="4" placeholder="ተማሪዎች አፑ ውስጥ የሚያነቡትን ጽሑፍ እዚህ ይጻፉ..."></textarea>
+        </div>
+
+        <label>ርዕስ ወይም የተማሪ ሙሉ ስም</label>
+        <input type="text" id="contentTitle" placeholder="ለምሳሌ፡ Grade 12 Biology Lecture">
+
+        <label>አጭር መግለጫ / ID / ክፍል</label>
+        <input type="text" id="contentSub" placeholder="ለምሳሌ፡ ምዕራፍ 1 • 2026">
+
+        <button class="btn-main" id="saveBtn" onclick="saveNewItem()">መረጃውን ስቶር አድርግ (Save to Library)</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="contentModal">
+    <div class="modal-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;">
+        <span class="tag-blue" id="modalBadge">መጽሐፍ</span>
+        <button onclick="closeModal()" style="background:#f1f5f9; border:none; padding:6px 12px; border-radius:8px; font-weight:bold; cursor:pointer;">✕ ዝጋ</button>
+      </div>
+
+      <h3 id="modalTitle" style="margin:0 0 4px; color:var(--primary);"></h3>
+      <p id="modalSub" style="margin:0 0 10px; font-size:12px; color:var(--muted);"></p>
+
+      <div class="zoom-toolbar" id="zoomToolbar">
+        <span style="font-size:12px; font-weight:700; color:var(--text);">🔍 Zoom</span>
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" onclick="changeZoom(-0.25)">−</button>
+          <span class="zoom-level-label" id="zoomPercent">100%</span>
+          <button type="button" class="zoom-btn" onclick="changeZoom(0.25)">+</button>
+          <button type="button" class="zoom-btn" style="width:auto; padding:0 8px; font-size:11px;" onclick="resetZoom()">Reset</button>
+        </div>
+      </div>
+
+      <div class="reader-box" id="readerBoxContainer">
+        <div id="modalViewerArea"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('tab-home', this)">
+      <span style="font-size:18px;">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" id="navTests" onclick="switchTab('tab-tests', this)">
+      <span style="font-size:18px;">📝</span>
+      <span>Tests</span>
+    </button>
+    <button class="nav-btn" id="navStudents" onclick="switchTab('tab-students', this)">
+      <span style="font-size:18px;">🎓</span>
+      <span>My Students</span>
+    </button>
+    <button class="nav-btn" id="navProfile" onclick="switchTab('tab-profile', this)">
+      <span style="font-size:18px;">👤</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <script>
+    try {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+    } catch (_) {}
+
+    const INITIAL_BOOTSTRAP_ADMIN_EMAIL = "buruk@gmail.com";
+    const DEFAULT_CONFIG_SYNC_URL = "";
+
+    const memoryStorageFallback = {};
+    const safeStorage = {
+      get(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
+        } catch (_) {}
+        return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+          ? memoryStorageFallback[key]
+          : null;
+      },
+      set(key, val) {
+        memoryStorageFallback[key] = String(val);
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (_) {}
+      },
+      remove(key) {
+        delete memoryStorageFallback[key];
+        try {
+          window.localStorage.removeItem(key);
+        } catch (_) {}
+      }
+    };
+
+    let currentSourceMode = "phone";
+    let pickedFileObj = null;
+    let db = null;
+    let memoryItemsFallback = [];
+    let currentZoom = 1.0;
+    let activePdfDoc = null;
+    let activeReaderType = null;
+    let activeBlobUrl = null;
+    let activeLoggedInEmail = "";
+
+    function getConfigSyncUrl() {
+      const savedUrl = (safeStorage.get("bdl_config_sync_url") || "").trim();
+      return savedUrl || DEFAULT_CONFIG_SYNC_URL.trim();
+    }
+
+    function getActiveAdminEmail() {
+      const customSecretEmail = (safeStorage.get("bdl_secret_admin_email") || "").trim().toLowerCase();
+      if (customSecretEmail) {
+        return customSecretEmail;
+      }
+      return INITIAL_BOOTSTRAP_ADMIN_EMAIL.toLowerCase();
+    }
+
+    async function syncAdminEmailFromCloud() {
+      const syncUrl = getConfigSyncUrl();
+      if (!syncUrl) return;
+      try {
+        const res = await fetch(syncUrl, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const remoteEmail = (
+          data.adminEmail ||
+          (data.record && data.record.adminEmail) ||
+          ""
+        ).trim().toLowerCase();
+        if (remoteEmail && /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(remoteEmail)) {
+          safeStorage.set("bdl_secret_admin_email", remoteEmail);
+        }
+      } catch (_) {}
+    }
+
+    async function pushAdminEmailToCloud(newEmail) {
+      const syncUrl = getConfigSyncUrl();
+      if (!syncUrl) return false;
+      try {
+        const res = await fetch(syncUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ adminEmail: newEmail, updatedAt: Date.now() })
+        });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function initTelegramMiniApp() {
+      try {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) {
+          if (typeof tg.ready === "function") tg.ready();
+          if (typeof tg.expand === "function") tg.expand();
+          if (tg.initData) {
+            document.getElementById("envBadge").innerText = "TELEGRAM MINI APP";
+            const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            if (u) {
+              document.getElementById("tgUserInfo").innerText =
+                `Telegram User: ${u.first_name || ""} ${u.last_name || ""} (@${u.username || "user"})`;
+            }
+          } else if (window.location.protocol === "file:" || window.location.protocol === "content:") {
+            document.getElementById("envBadge").innerText = "TELEGRAM FILE";
+          }
+        }
+      } catch (_) {}
+    }
+
+    function isAdmin() {
+      const email = (activeLoggedInEmail || safeStorage.get("bdl_user_email") || "").trim().toLowerCase();
+      return email !== "" && email === getActiveAdminEmail();
+    }
+
+    async function changeAdminEmail() {
+      if (!isAdmin()) return;
+      const syncUrlInput = document.getElementById("configSyncUrlInput").value.trim();
+      if (syncUrlInput) {
+        safeStorage.set("bdl_config_sync_url", syncUrlInput);
+      }
+
+      const newEmail = document.getElementById("newAdminEmailInput").value.trim().toLowerCase();
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      if (!emailRegex.test(newEmail)) {
+        alert("እባክዎ ትክክለኛ የኢሜል አድራሻ ያስገቡ (ለምሳሌ፡ mysecret@gmail.com)!");
+        return;
+      }
+
+      safeStorage.set("bdl_secret_admin_email", newEmail);
+      safeStorage.set("bdl_user_email", newEmail);
+      activeLoggedInEmail = newEmail;
+
+      const synced = await pushAdminEmailToCloud(newEmail);
+      document.getElementById("newAdminEmailInput").value = "";
+
+      if (synced) {
+        alert("የራስዎ ሚስጥራዊ የአድሚን ኢሜል ተቀምጧል! የቀድሞው ኢሜል ከአድሚንነት ተወግዷል።");
+      } else {
+        alert("የራስዎ ሚስጥራዊ የአድሚን ኢሜል ተቀምጧል! ከአሁን በኋላ በዚህ ሚስጥራዊ ኢሜል ብቻ ይገባሉ።");
+      }
+      applyUserSession(newEmail);
+    }
+
+    function initDB() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) {
+            seedDefaultItemsIfEmpty().then(() => resolve(null));
+            return;
+          }
+          const request = indexedDB.open("BurukDigitalLibraryDB", 1);
+          request.onupgradeneeded = function(e) {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains("items")) {
+              database.createObjectStore("items", { keyPath: "id" });
+            }
+          };
+          request.onsuccess = function(e) {
+            db = e.target.result;
+            seedDefaultItemsIfEmpty().then(() => resolve(db));
+          };
+          request.onerror = function() {
+            db = null;
+            seedDefaultItemsIfEmpty().then(() => resolve(null));
+          };
+        } catch (_) {
+          db = null;
+          seedDefaultItemsIfEmpty().then(() => resolve(null));
+        }
+      });
+    }
+
+    function getAllItemsFromDB() {
+      return new Promise((resolve) => {
+        if (!db) {
+          const copy = [...memoryItemsFallback];
+          copy.sort((a, b) => b.id - a.id);
+          resolve(copy);
+          return;
+        }
+        try {
+          const tx = db.transaction("items", "readonly");
+          const store = tx.objectStore("items");
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => b.id - a.id);
+            resolve(list);
+          };
+          req.onerror = () => {
+            const copy = [...memoryItemsFallback];
+            copy.sort((a, b) => b.id - a.id);
+            resolve(copy);
+          };
+        } catch (_) {
+          const copy = [...memoryItemsFallback];
+          copy.sort((a, b) => b.id - a.id);
+          resolve(copy);
+        }
+      });
+    }
+
+    function putItemInDB(item) {
+      return new Promise((resolve) => {
+        const idx = memoryItemsFallback.findIndex(x => x.id === item.id);
+        if (idx >= 0) memoryItemsFallback[idx] = item;
+        else memoryItemsFallback.push(item);
+
+        if (!db) {
+          resolve();
+          return;
+        }
+        try {
+          const tx = db.transaction("items", "readwrite");
+          const store = tx.objectStore("items");
+          const req = store.put(item);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    function deleteItemFromDB(id) {
+      return new Promise((resolve) => {
+        memoryItemsFallback = memoryItemsFallback.filter(x => x.id !== id);
+        if (!db) {
+          resolve();
+          return;
+        }
+        try {
+          const tx = db.transaction("items", "readwrite");
+          const store = tx.objectStore("items");
+          const req = store.delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    async function seedDefaultItemsIfEmpty() {
+      const existing = await getAllItemsFromDB();
+      if (existing.length === 0) {
+        await putItemInDB({
+          id: 1,
+          type: "መጽሐፍ",
+          sourceType: "text",
+          title: "Welcome to BURUK DIGITAL LIBRARY",
+          sub: "የንባብ መመሪያ • 2026",
+          textContent: "እንኳን ወደ BURUK DIGITAL LIBRARY በደህና መጡ!\n\nረዣዥም ቪዲዮዎችን ለሁሉም ተማሪዎች በቀላሉ ለማድረስ የቪዲዮ ሊንክ (MP4/YouTube) ወይም የጋራ ዝርዝር (JSON) ይጠቀሙ።"
+        });
+      }
+    }
+
+    async function checkSavedSession() {
+      initTelegramMiniApp();
+      await initDB();
+      syncAdminEmailFromCloud().catch(() => {});
+      const savedEmail = safeStorage.get("bdl_user_email");
+      if (savedEmail) {
+        activeLoggedInEmail = savedEmail;
+        applyUserSession(savedEmail);
+      }
+    }
+
+    async function handleLogin() {
+      const inputEl = document.getElementById("emailInput");
+      const rawVal = (inputEl ? inputEl.value : "").trim().toLowerCase();
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+      if (!emailRegex.test(rawVal)) {
+        alert("እባክዎ ትክክለኛ የስልክዎን ኢሜል (ለምሳሌ፡ name@gmail.com) ያስገቡ!");
+        return;
+      }
+
+      activeLoggedInEmail = rawVal;
+      safeStorage.set("bdl_user_email", rawVal);
+      if (!db) {
+        await initDB();
+      }
+      applyUserSession(rawVal);
+      syncAdminEmailFromCloud().then(() => applyUserSession(rawVal)).catch(() => {});
+    }
+
+    async function quickGuestEnter() {
+      const guestEmail = "student@buruklibrary.app";
+      activeLoggedInEmail = guestEmail;
+      safeStorage.set("bdl_user_email", guestEmail);
+      if (!db) {
+        await initDB();
+      }
+      applyUserSession(guestEmail);
+    }
+
+    function applyUserSession(email) {
+      activeLoggedInEmail = email;
+      const loginEl = document.getElementById("loginScreen");
+      if (loginEl) loginEl.style.display = "none";
+
+      const dispEmailEl = document.getElementById("displayEmail");
+      if (dispEmailEl) dispEmailEl.innerText = email;
+
+      if (isAdmin()) {
+        document.getElementById("displayRole").innerHTML = "<span style='color:#16a34a; font-weight:bold;'>Admin (መጫን እና መደለት የሚችል)</span>";
+        document.getElementById("adminPanel").style.display = "block";
+        document.getElementById("adminEmailChangeBox").style.display = "block";
+        const urlInput = document.getElementById("configSyncUrlInput");
+        if (urlInput && !urlInput.value) {
+          urlInput.value = getConfigSyncUrl();
+        }
+      } else {
+        document.getElementById("displayRole").innerHTML = "<span style='color:#2563eb; font-weight:bold;'>ተማሪ (ማንበብ እና ማየት ብቻ የሚችል)</span>";
+        document.getElementById("adminPanel").style.display = "none";
+        document.getElementById("adminEmailChangeBox").style.display = "none";
+      }
+
+      const catInput = document.getElementById("catalogCloudUrlInput");
+      if (catInput && !catInput.value) {
+        catInput.value = getCatalogCloudUrl();
+      }
+
+      renderAllLists("ALL");
+      syncCatalogFromCloud(false).catch(() => {});
+    }
+
+    function logoutUser() {
+      safeStorage.remove("bdl_user_email");
+      activeLoggedInEmail = "";
+      document.getElementById("loginScreen").style.display = "flex";
+    }
+
+    function selectSource(mode) {
+      currentSourceMode = mode;
+      document.getElementById("srcPhoneBtn").classList.toggle("active", mode === "phone");
+      document.getElementById("srcLinkBtn").classList.toggle("active", mode === "link");
+      document.getElementById("srcTextBtn").classList.toggle("active", mode === "text");
+
+      document.getElementById("sourcePhoneBox").style.display = mode === "phone" ? "block" : "none";
+      document.getElementById("sourceLinkBox").style.display = mode === "link" ? "block" : "none";
+      document.getElementById("sourceTextBox").style.display = mode === "text" ? "block" : "none";
+    }
+
+    function handleFilePicked(input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      pickedFileObj = file;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      const badge = document.getElementById("pickedFileInfo");
+      badge.style.display = "block";
+      badge.innerText = `✅ የተመረጠ ፋይል፡ ${file.name} (${sizeMB} MB)`;
+
+      if (!document.getElementById("contentTitle").value.trim()) {
+        document.getElementById("contentTitle").value = file.name.replace(/\.[^/.]+$/, "");
+      }
+
+      const typeSelect = document.getElementById("contentType");
+      if (file.type.startsWith("video/") || /\.(mp4|webm|mkv|3gp|mov|avi|m4v|flv|wmv)$/i.test(file.name)) {
+        typeSelect.value = "ቪዲዮ";
+      } else if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+        typeSelect.value = "መጽሐፍ";
+      }
+    }
+
+    async function saveNewItem() {
+      if (!isAdmin()) return;
+
+      const type = document.getElementById("contentType").value;
+      const title = document.getElementById("contentTitle").value.trim();
+      const sub = document.getElementById("contentSub").value.trim();
+
+      if (!title) {
+        alert("እባክዎ ርዕሱን ያስገቡ!");
+        return;
+      }
+
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      saveBtn.innerText = "በማስቀመጥ ላይ... (Saving)";
+
+      try {
+        let newItem = {
+          id: Date.now(),
+          type,
+          sourceType: currentSourceMode,
+          title,
+          sub: sub || "BURUK DIGITAL LIBRARY"
+        };
+
+        if (currentSourceMode === "phone") {
+          if (!pickedFileObj) {
+            alert("እባክዎ መጀመሪያ ከስልክዎ ፋይል ይምረጡ!");
+            saveBtn.disabled = false;
+            saveBtn.innerText = "መረጃውን ስቶር አድርግ (Save to Library)";
+            return;
+          }
+
+          const isVid = type === "ቪዲዮ" || pickedFileObj.type.startsWith("video/") || /\.(mp4|webm|mkv|3gp|mov|avi|m4v|flv|wmv)$/i.test(pickedFileObj.name);
+          newItem.fileName = pickedFileObj.name;
+          newItem.mimeType = pickedFileObj.type || (isVid ? "video/mp4" : "application/octet-stream");
+          newItem.fileBlob = pickedFileObj;
+
+          if (!sub) newItem.sub = `ፋይል፡ ${newItem.fileName}`;
+        } else if (currentSourceMode === "link") {
+          const url = document.getElementById("sourceUrlInput").value.trim();
+          if (!url) {
+            alert("እባክዎ የሶርስ ሊንኩን ያስገቡ!");
+            saveBtn.disabled = false;
+            saveBtn.innerText = "መረጃውን ስቶር አድርግ (Save to Library)";
+            return;
+          }
+          newItem.url = url;
+        } else {
+          const txt = document.getElementById("contentBody").value.trim();
+          if (!txt) {
+            alert("እባክዎ ጽሑፉን ያስገቡ!");
+            saveBtn.disabled = false;
+            saveBtn.innerText = "መረጃውን ስቶር አድርግ (Save to Library)";
+            return;
+          }
+          newItem.textContent = txt;
+        }
+
+        await putItemInDB(newItem);
+        await pushCatalogToCloud();
+
+        document.getElementById("contentTitle").value = "";
+        document.getElementById("contentSub").value = "";
+        document.getElementById("sourceUrlInput").value = "";
+        document.getElementById("contentBody").value = "";
+        document.getElementById("phoneFileInput").value = "";
+        document.getElementById("pickedFileInfo").style.display = "none";
+        pickedFileObj = null;
+
+        alert("ፋይሉ/መረጃው በተሳካ ሁኔታ ስቶር ተደርጓል!");
+        await renderAllLists("ALL");
+      } catch (e) {
+        alert("ማስቀመጥ ላይ ችግር አጋጥሟል፡ " + e.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerText = "መረጃውን ስቶር አድርግ (Save to Library)";
+      }
+    }
+
+    async function exportCatalogJSON() {
+      const items = await getAllItemsFromDB();
+      const shareable = items
+        .filter(it => it.sourceType !== "phone")
+        .map(it => ({
+          id: it.id,
+          type: it.type,
+          sourceType: it.sourceType,
+          title: it.title,
+          sub: it.sub,
+          url: it.url || "",
+          textContent: it.textContent || ""
+        }));
+
+      const blob = new Blob([JSON.stringify(shareable, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "buruk-library-catalog.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importCatalogJSON(input) {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const arr = JSON.parse(text);
+        if (!Array.isArray(arr)) throw new Error("Invalid JSON format");
+        for (const item of arr) {
+          if (item && item.title) {
+            await putItemInDB({
+              ...item,
+              id: item.id || Date.now() + Math.floor(Math.random() * 1000)
+            });
+          }
+        }
+        alert("የተጋራው ዝርዝር በተሳካ ሁኔታ ገብቷል!");
+        await renderAllLists("ALL");
+      } catch (e) {
+        alert("JSON ማስገባት አልተቻለም፡ " + e.message);
+      } finally {
+        input.value = "";
+      }
+    }
+
+    function getCatalogCloudUrl() {
+      return (safeStorage.get("bdl_catalog_cloud_url") || getConfigSyncUrl() || "").trim();
+    }
+
+    async function saveAndSyncCatalogUrl() {
+      const input = document.getElementById("catalogCloudUrlInput");
+      const url = (input ? input.value : "").trim();
+      if (!url) {
+        alert("እባክዎ የጋራ የካታሎግ ሊንክ (JSON URL) ያስገቡ!");
+        return;
+      }
+      safeStorage.set("bdl_catalog_cloud_url", url);
+      await syncCatalogFromCloud(true);
+    }
+
+    async function pushCatalogToCloud() {
+      const url = getCatalogCloudUrl();
+      if (!url) return false;
+
+      const items = await getAllItemsFromDB();
+      const shareable = items
+        .filter(it => it.sourceType !== "phone")
+        .map(it => ({
+          id: it.id,
+          type: it.type,
+          sourceType: it.sourceType,
+          title: it.title,
+          sub: it.sub,
+          url: it.url || "",
+          textContent: it.textContent || ""
+        }));
+
+      try {
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ catalog: shareable, updatedAt: Date.now() })
+        });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function syncCatalogFromCloud(showAlertIfManual = false) {
+      const url = getCatalogCloudUrl();
+      if (!url) return;
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data)
+          ? data
+          : (Array.isArray(data.catalog) ? data.catalog : (data.record && Array.isArray(data.record.catalog) ? data.record.catalog : []));
+
+        for (const item of list) {
+          if (item && item.title) {
+            await putItemInDB({
+              ...item,
+              id: item.id || Date.now() + Math.floor(Math.random() * 1000)
+            });
+          }
+        }
+        await renderAllLists("ALL");
+        if (showAlertIfManual) {
+          alert("የተማሪዎች ዝርዝር በተሳካ ሁኔታ ተመሳስሏል!");
+        }
+      } catch (_) {
+        if (showAlertIfManual) {
+          alert("ከሊንኩ ማመሳሰል አልተቻለም። የሊንኩን አድራሻ ወይም ኢንተርኔት ያረጋግጡ።");
+        }
+      }
+    }
+
+    async function deleteItem(id, title) {
+      if (!isAdmin()) return;
+      const ok = confirm(`"${title}" ን ሙሉ በሙሉ መደለት ይፈልጋሉ?`);
+      if (!ok) return;
+
+      await deleteItemFromDB(id);
+      await renderAllLists("ALL");
+    }
+
+    function buildShowcaseCardHTML(item, adminLoggedIn) {
+      const iconLabel = item.type === "መጽሐፍ" ? "📖 አንብብ" : (item.type === "ቪዲዮ" ? "▶ ተመልከት" : "ክፈት");
+      const safeTitle = (item.title || "").replace(/'/g, "\\'");
+      const sizeText = item.fileBlob && item.fileBlob.size
+        ? ` • ${(item.fileBlob.size / (1024 * 1024)).toFixed(1)} MB`
+        : (item.sourceType === "link" ? " • LINK" : "");
+      const delBtn = adminLoggedIn
+        ? `<button class="showcase-del-btn" onclick="event.stopPropagation(); deleteItem(${item.id}, '${safeTitle}')">🗑</button>`
+        : "";
+
+      return `
+        <div class="showcase-card" onclick="openReader(${item.id})">
+          <div>
+            <span class="showcase-badge">${item.type}${sizeText}</span>
+            <h4 class="showcase-title">${item.title}</h4>
+            <p class="showcase-sub">${item.sub}</p>
+          </div>
+          <div class="showcase-footer">
+            <button type="button" class="showcase-open-btn" onclick="event.stopPropagation(); openReader(${item.id})">${iconLabel}</button>
+            ${delBtn}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildListCardHTML(item, adminLoggedIn) {
+      const iconLabel = item.type === "መጽሐፍ" ? "📖 አንብብ" : (item.type === "ቪዲዮ" ? "▶ ተመልከት" : "ክፈት");
+      const safeTitle = (item.title || "").replace(/'/g, "\\'");
+      const deleteBtnHTML = adminLoggedIn
+        ? `<button class="btn-delete" onclick="deleteItem(${item.id}, '${safeTitle}')">🗑 ደልት</button>`
+        : "";
+
+      return `
+        <div class="item-card">
+          <div class="item-info">
+            <span class="${item.type === 'ፈተና' || item.type === 'መጽሐፍ' ? 'tag-red' : 'tag-blue'}">${item.type}</span>
+            <h4>${item.title}</h4>
+            <p>${item.sub}</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn-open" onclick="openReader(${item.id})">${iconLabel}</button>
+            ${deleteBtnHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderAllLists(filterType) {
+      const items = await getAllItemsFromDB();
+      const homeGrid = document.getElementById("homeContentGrid");
+      const homeList = document.getElementById("homeContentList");
+      const examsList = document.getElementById("examsOnlyList");
+      const studentsList = document.getElementById("studentsOnlyList");
+      const countBadge = document.getElementById("itemCountBadge");
+
+      homeGrid.innerHTML = "";
+      homeList.innerHTML = "";
+      examsList.innerHTML = "";
+      studentsList.innerHTML = "";
+
+      const adminLoggedIn = isAdmin();
+      let filteredCount = 0;
+
+      items.forEach(item => {
+        if (filterType === "ALL" || item.type === filterType) {
+          filteredCount++;
+          homeGrid.innerHTML += buildShowcaseCardHTML(item, adminLoggedIn);
+        }
+        if (item.type === "ፈተና") {
+          examsList.innerHTML += buildListCardHTML(item, adminLoggedIn);
+        }
+        if (item.type === "የተማሪ መረጃ") {
+          studentsList.innerHTML += buildListCardHTML(item, adminLoggedIn);
+        }
+      });
+
+      if (countBadge) {
+        countBadge.innerText = `${filteredCount} ፋይሎች`;
+      }
+    }
+
+    function filterContent(type) {
+      document.getElementById("listHeading").innerText = type === "ALL" ? "ሁሉም የተጫኑ ትምህርቶች" : "የተመረጠ፡ " + type;
+      renderAllLists(type);
+    }
+
+    function updateZoomLabel() {
+      document.getElementById("zoomPercent").innerText = Math.round(currentZoom * 100) + "%";
+    }
+
+    async function changeZoom(delta) {
+      currentZoom = Math.min(2.5, Math.max(0.75, +(currentZoom + delta).toFixed(2)));
+      updateZoomLabel();
+      await applyZoomToViewer();
+    }
+
+    async function resetZoom() {
+      currentZoom = 1.0;
+      updateZoomLabel();
+      await applyZoomToViewer();
+    }
+
+    async function applyZoomToViewer() {
+      if (activeReaderType === "pdf" && activePdfDoc) {
+        await renderAllPdfPages();
+      } else if (activeReaderType === "text") {
+        const textEl = document.getElementById("zoomableText");
+        if (textEl) {
+          textEl.style.fontSize = (16 * currentZoom) + "px";
+        }
+      } else if (activeReaderType === "image") {
+        const imgEl = document.getElementById("zoomableImage");
+        if (imgEl) {
+          imgEl.style.width = (currentZoom * 100) + "%";
+        }
+      } else if (activeReaderType === "video") {
+        const stageEl = document.getElementById("videoStageBox");
+        if (stageEl) {
+          stageEl.style.transform = `scale(${currentZoom})`;
+          stageEl.style.transformOrigin = "top center";
+        }
+      }
+    }
+
+    async function renderAllPdfPages() {
+      const container = document.getElementById("pdfPagesContainer");
+      if (!container || !activePdfDoc) return;
+
+      const readerBox = document.getElementById("readerBoxContainer");
+      const availWidth = Math.max(260, (readerBox.clientWidth || 340) - 24);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+      container.innerHTML = `<div style="font-size:12px; font-weight:700; color:var(--primary);">ጠቅላላ ገጾች፡ ${activePdfDoc.numPages}</div>`;
+
+      for (let pageNum = 1; pageNum <= activePdfDoc.numPages; pageNum++) {
+        const page = await activePdfDoc.getPage(pageNum);
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const cssWidth = availWidth * currentZoom;
+        const cssScale = cssWidth / unscaledViewport.width;
+        const cssViewport = page.getViewport({ scale: cssScale });
+        const renderViewport = page.getViewport({ scale: cssScale * dpr });
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", { alpha: false });
+        canvas.width = Math.floor(renderViewport.width);
+        canvas.height = Math.floor(renderViewport.height);
+        canvas.style.width = Math.floor(cssViewport.width) + "px";
+        canvas.style.height = Math.floor(cssViewport.height) + "px";
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+        container.appendChild(canvas);
+      }
+    }
+
+    function formatSecondsToHMS(sec) {
+      if (!isFinite(sec) || sec < 0) return "--:--";
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.floor(sec % 60);
+      const mm = String(m).padStart(2, "0");
+      const ss = String(s).padStart(2, "0");
+      return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function renderVideoPlayer(videoSrc) {
+      const viewer = document.getElementById("modalViewerArea");
+
+      viewer.innerHTML = `
+        <div class="video-stage" id="videoStageBox">
+          <video id="teachingVideoPlayer" src="${videoSrc}" controls playsinline preload="metadata"></video>
+        </div>
+        <div class="video-meta-note" id="videoDurationInfo">⏱ ቪዲዮ በመጫን ላይ...</div>
+        <div class="video-controls-bar">
+          <button type="button" class="btn-open" onclick="togglePlayPause()">▶ / ❚❚ Play / Pause</button>
+          <button type="button" class="btn-open" onclick="seekVideoBy(-10)">⏪ -10s</button>
+          <button type="button" class="btn-open" onclick="seekVideoBy(10)">+10s ⏩</button>
+          <button type="button" class="btn-fs" onclick="toggleVideoFullscreen()">⛶ ሙሉ ስክሪን</button>
+        </div>
+      `;
+
+      const vid = document.getElementById("teachingVideoPlayer");
+      const durInfo = document.getElementById("videoDurationInfo");
+
+      vid.addEventListener("loadedmetadata", () => {
+        if (durInfo) {
+          durInfo.innerText = `⏱ ጠቅላላ ርዝመት፡ ${formatSecondsToHMS(vid.duration)} • ለረዣዥም ቪዲዮዎች Play በመጫን ይጀምሩ`;
+        }
+      });
+
+      vid.addEventListener("error", () => {
+        if (durInfo) {
+          durInfo.innerHTML =
+            "⚠️ ይህ ቪዲዮ በብራውዘሩ ውስጥ ቀጥታ መጫወት አልቻለም (ምክንያቱ፡ የፋይሉ ኮዴክ/ፎርማት ወይም የሊንክ ገደብ ሊሆን ይችላል)። <b>MP4 (H.264)</b> ቪዲዮ ወይም ቀጥታ የቪዲዮ ሊንክ ይጠቀሙ።";
+        }
+      });
+
+      vid.play().catch(() => {});
+    }
+
+    function seekVideoBy(offsetSec) {
+      const vid = document.getElementById("teachingVideoPlayer");
+      if (!vid) return;
+      const nextTime = Math.max(0, Math.min((vid.duration || Infinity), (vid.currentTime || 0) + offsetSec));
+      vid.currentTime = nextTime;
+    }
+
+    function togglePlayPause() {
+      const vid = document.getElementById("teachingVideoPlayer");
+      if (!vid) return;
+      if (vid.paused) vid.play().catch(() => {});
+      else vid.pause();
+    }
+
+    function toggleVideoFullscreen() {
+      const stage = document.getElementById("videoStageBox");
+      const vid = document.getElementById("teachingVideoPlayer");
+      if (stage && stage.requestFullscreen) {
+        stage.requestFullscreen().catch(() => {});
+      } else if (vid && vid.webkitEnterFullscreen) {
+        vid.webkitEnterFullscreen();
+      } else if (vid && vid.requestFullscreen) {
+        vid.requestFullscreen().catch(() => {});
+      }
+    }
+
+    async function openReader(id) {
+      const items = await getAllItemsFromDB();
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+
+      currentZoom = 1.0;
+      activePdfDoc = null;
+      activeReaderType = null;
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+      updateZoomLabel();
+
+      const viewer = document.getElementById("modalViewerArea");
+      document.getElementById("modalBadge").innerText = item.type;
+      document.getElementById("modalTitle").innerText = item.title;
+      document.getElementById("modalSub").innerText = item.sub;
+      viewer.innerHTML = `<p style="text-align:center; color:var(--muted);">በመጫን ላይ...</p>`;
+      document.getElementById("contentModal").style.display = "flex";
+
+      if (item.sourceType === "phone" && item.fileBlob) {
+        const mime = item.mimeType || item.fileBlob.type || "";
+        const isVideoFile = item.type === "ቪዲዮ" || mime.startsWith("video/") || /\.(mp4|webm|mkv|3gp|mov|avi|m4v|flv|wmv)$/i.test(item.fileName || "");
+        const isPdfFile = mime === "application/pdf" || item.fileName?.toLowerCase().endsWith(".pdf");
+        const isImageFile = mime.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif)$/i.test(item.fileName || "");
+
+        activeBlobUrl = URL.createObjectURL(item.fileBlob);
+
+        if (isPdfFile) {
+          activeReaderType = "pdf";
+          viewer.innerHTML = `<div class="pdf-canvas-wrap" id="pdfPagesContainer"></div>`;
+          try {
+            const arrayBuffer = await item.fileBlob.arrayBuffer();
+            activePdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            await renderAllPdfPages();
+          } catch (err) {
+            viewer.innerHTML = `<iframe src="${activeBlobUrl}" style="width:100%; height:440px; border:none; border-radius:10px;"></iframe>`;
+          }
+        } else if (isVideoFile) {
+          activeReaderType = "video";
+          renderVideoPlayer(activeBlobUrl);
+        } else if (isImageFile) {
+          activeReaderType = "image";
+          viewer.innerHTML = `<img id="zoomableImage" src="${activeBlobUrl}" style="width:100%; border-radius:12px; display:block; margin:0 auto;">`;
+        } else {
+          activeReaderType = "text";
+          const text = await item.fileBlob.text();
+          viewer.innerHTML = `<div id="zoomableText" class="clean-text-reader">${text}</div>`;
+        }
+      } else if (item.sourceType === "link") {
+        activeReaderType = "link";
+        const rawUrl = item.url || "";
+        const ytMatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
+        if (ytMatch) {
+          viewer.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%; height:340px; border:1px solid #cbd5e1; border-radius:12px;"></iframe>`;
+        } else if (item.type === "ቪዲዮ" || /\.(mp4|webm|ogg|mov|m3u8)(\?.*)?$/i.test(rawUrl)) {
+          activeReaderType = "video";
+          renderVideoPlayer(rawUrl);
+        } else {
+          viewer.innerHTML = `<iframe src="${rawUrl}" allow="fullscreen" allowfullscreen style="width:100%; height:340px; border:1px solid #cbd5e1; border-radius:12px;"></iframe>`;
+        }
+      } else {
+        activeReaderType = "text";
+        viewer.innerHTML = `<div id="zoomableText" class="clean-text-reader">${item.textContent || ""}</div>`;
+      }
+    }
+
+    function closeModal() {
+      const vid = document.getElementById("teachingVideoPlayer");
+      if (vid) {
+        vid.pause();
+        vid.currentTime = 0;
+        vid.removeAttribute("src");
+        vid.load();
+      }
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+      document.getElementById("contentModal").style.display = "none";
+      document.getElementById("modalViewerArea").innerHTML = "";
+      activePdfDoc = null;
+      activeReaderType = null;
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    document.addEventListener("keyup", function(e) {
+      if (e.key === "PrintScreen") {
+        try { navigator.clipboard.writeText(""); } catch (_) {}
+        triggerScreenshotAlert();
+      }
+    });
+
+    document.addEventListener("keydown", function(e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "p" || e.key === "s" || e.key === "u")) {
+        e.preventDefault();
+        triggerScreenshotAlert();
+      }
+    });
+
+    function triggerScreenshotAlert() {
+      const shield = document.getElementById("privacyShield");
+      shield.style.display = "flex";
+      setTimeout(() => {
+        shield.style.display = "none";
+      }, 2000);
+    }
+
+    checkSavedSession();
+  </script>
+</body>
+</html>
